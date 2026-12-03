@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.2.3] - 2026-12-03
+
+### Added
+
+- Android `android.pauseOnRinging` recording option (default `true`). When set to `false`, an incoming call that is only ringing no longer pauses the recording; the recording pauses once the call is answered or placed (OFFHOOK), and resuming is allowed while a call is ringing.
+
 ## [3.2.1] - 2026-06-20
 
 Stable release of the 3.2.1 beta fixes plus recent release-blocker validation.

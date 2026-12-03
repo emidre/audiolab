@@ -30,6 +30,20 @@ class AndroidCallStateTest {
     }
 
     @Test
+    fun ringingIsNotOngoingCallWhenPauseOnRingingDisabled() {
+        assertFalse(AndroidCallState.isOngoingCall(
+            TelephonyManager.CALL_STATE_RINGING,
+            AudioManager.MODE_RINGTONE,
+            ringingCountsAsCall = false
+        ))
+        assertTrue(AndroidCallState.isOngoingCall(
+            TelephonyManager.CALL_STATE_OFFHOOK,
+            AudioManager.MODE_NORMAL,
+            ringingCountsAsCall = false
+        ))
+    }
+
+    @Test
     fun unknownCallStateFallsBackToAudioMode() {
         assertTrue(AndroidCallState.isOngoingCall(null, AudioManager.MODE_IN_COMMUNICATION))
         assertFalse(AndroidCallState.isOngoingCall(null, AudioManager.MODE_NORMAL))

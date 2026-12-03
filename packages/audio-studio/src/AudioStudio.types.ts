@@ -285,6 +285,18 @@ export interface AndroidConfig {
      * @default 'background' when keepAwake=true, 'interactive' otherwise
      */
     audioFocusStrategy?: 'background' | 'interactive' | 'communication' | 'none'
+
+    /**
+     * Whether an incoming call that is still ringing (telephony state RINGING)
+     * pauses the recording. When `false`, the recording only pauses once a call
+     * is answered or placed (OFFHOOK). Requires READ_PHONE_STATE.
+     *
+     * Note: with `audioFocusStrategy: 'interactive'` the ringtone's transient
+     * audio focus request can still pause the recording via `audioFocusLoss`.
+     *
+     * @default true
+     */
+    pauseOnRinging?: boolean
 }
 
 /** Web platform specific configuration options */

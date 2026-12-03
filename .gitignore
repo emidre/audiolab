@@ -104,3 +104,5 @@ apps/sherpa-voice/public/wasm/
 CLAUDE.local.md
 .omx/
 .omc/
+
+.env.local

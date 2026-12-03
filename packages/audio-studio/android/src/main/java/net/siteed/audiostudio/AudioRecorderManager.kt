@@ -412,6 +412,10 @@ class AudioRecorderManager(
         when (state) {
             TelephonyManager.CALL_STATE_RINGING,
             TelephonyManager.CALL_STATE_OFFHOOK -> {
+                if (state == TelephonyManager.CALL_STATE_RINGING && !pauseOnRinging()) {
+                    LogUtils.d(CLASS_NAME, "Ignoring RINGING state (android.pauseOnRinging=false)")
+                    return
+                }
                 if (_isRecording.get() && !isPaused.get()) {
                     LogUtils.d(CLASS_NAME, "Pausing recording due to incoming/ongoing call")
                     mainHandler.post {
@@ -1565,11 +1569,15 @@ class AudioRecorderManager(
                        "audioManager.mode=${audioManager.mode}, " +
                        "audioManager.isBluetoothScoOn=${audioManager.isBluetoothScoOn}")
             
-            return AndroidCallState.isOngoingCall(callState, audioManager.mode)
+            return AndroidCallState.isOngoingCall(callState, audioManager.mode, pauseOnRinging())
         } catch (e: Exception) {
             LogUtils.e(CLASS_NAME, "Error checking call state: ${e.message}")
             return false
         }
+    }
+
+    private fun pauseOnRinging(): Boolean {
+        return if (::recordingConfig.isInitialized) recordingConfig.pauseOnRinging else true
     }
 
     fun listAudioFiles(promise: Promise) {
@@ -2322,10 +2330,12 @@ internal object AndroidCallState {
     /**
      * Telephony call state wins when known. AudioManager mode is only a fallback
      * for unknown state because some Android devices leave it stale after calls.
+     * RINGING only counts as a call when [ringingCountsAsCall] is true
+     * (android.pauseOnRinging); OFFHOOK always does.
      */
-    fun isOngoingCall(callState: Int?, audioMode: Int): Boolean {
+    fun isOngoingCall(callState: Int?, audioMode: Int, ringingCountsAsCall: Boolean = true): Boolean {
         return when (callState) {
-            TelephonyManager.CALL_STATE_RINGING,
+            TelephonyManager.CALL_STATE_RINGING -> ringingCountsAsCall
             TelephonyManager.CALL_STATE_OFFHOOK -> true
             TelephonyManager.CALL_STATE_IDLE -> false
             else -> audioMode == AudioManager.MODE_IN_CALL ||

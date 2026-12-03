@@ -65,6 +65,7 @@ data class RecordingConfig(
     val deviceId: String? = null,
     val deviceDisconnectionBehavior: String? = null,
     val audioFocusStrategy: String? = null,
+    val pauseOnRinging: Boolean = true,
     val bufferDurationSeconds: Double? = null,
     val streamFormat: String = "raw",
     val maxDurationMs: Long = 0L,
@@ -133,6 +134,7 @@ data class RecordingConfig(
             // Get Android-specific settings
             val androidConfig = options["android"] as? Map<String, Any>
             val audioFocusStrategy = androidConfig?.get("audioFocusStrategy") as? String
+            val pauseOnRinging = androidConfig?.get("pauseOnRinging") as? Boolean ?: true
 
             // Initialize the recording configuration with cleaned directory path
             val tempRecordingConfig = RecordingConfig(
@@ -160,6 +162,7 @@ data class RecordingConfig(
                 deviceId = deviceId,
                 deviceDisconnectionBehavior = deviceDisconnectionBehavior,
                 audioFocusStrategy = audioFocusStrategy,
+                pauseOnRinging = pauseOnRinging,
                 bufferDurationSeconds = (options["bufferDurationSeconds"] as? Number)?.toDouble(),
                 streamFormat = options.getStringOrDefault("streamFormat", "raw"),
                 maxDurationMs = options.getNumberOrDefault("maxDurationMs", 0L),
